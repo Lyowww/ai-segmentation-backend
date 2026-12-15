@@ -267,7 +267,7 @@ Return ONLY valid JSON object with a "products" array. If no products are detect
     const base64Video = base64Data.split(',')[1];
     const mimeType = videoFile.type || 'video/mp4';
 
-    const API_KEY = process.env.REACT_APP_GEMINI_API_KEY || 'AIzaSyDv6FZxwjqIalxuo8iugoB8IskmLwjd2zw';
+    const API_KEY = process.env.REACT_APP_GEMINI_API_KEY;
     if (!API_KEY || API_KEY === 'YOUR_GEMINI_API_KEY_HERE') {
       throw new Error('Gemini API key not configured. Please set REACT_APP_GEMINI_API_KEY environment variable.');
     }
