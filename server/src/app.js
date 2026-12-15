@@ -9,7 +9,19 @@ import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 const app = express();
 
 app.disable('x-powered-by');
-app.use(cors({ origin: config.corsOrigin }));
+// Allow any origin (reflected) unless CORS_ORIGIN is set explicitly; it may be
+// a comma-separated allowlist. Preflight is answered by the cors middleware.
+const allowed = (process.env.CORS_ORIGIN || '*')
+  .split(',')
+  .map((o) => o.trim().replace(/\/$/, ''))
+  .filter(Boolean);
+const corsOptions = {
+  origin: allowed.includes('*') ? true : allowed,
+  methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  maxAge: 86400
+};
+app.use(cors(corsOptions));
+app.options('*', cors(corsOptions));
 app.use(morgan('tiny'));
 app.use(express.json({ limit: '1mb' }));
 
