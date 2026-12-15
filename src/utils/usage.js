@@ -1,26 +1,22 @@
-/**
- * Token counting and cost calculation. Mirrors the pricing table the
- * frontend used to compute on the client and returns the same shape that the
- * <UsageDetails> component renders.
- */
-
 const PRICING_PER_MILLION = {
   'gpt-4o': { input: 5, output: 15, currency: 'USD' },
   'gpt-4.1': { input: 5, output: 15, currency: 'USD' },
-  'gemini-2.0-flash': { input: 0.1, output: 0.4, currency: 'USD' },
-  'gemini-2.5-flash': { input: 0.3, output: 2.5, currency: 'USD' },
-  'gemini-2.5-pro': { input: 1.25, output: 10, currency: 'USD' },
-  'gemini-3.1-flash-lite': { input: 0.25, output: 1.5, currency: 'USD' },
-  'gemini-3-flash-preview': { input: 0.5, output: 3, currency: 'USD' },
-  'gemini-3.5-flash': { input: 1.5, output: 9, currency: 'USD' },
-  'gemini-3-pro-preview': { input: 3.5, output: 10.5, currency: 'USD' }
+  // Retired by Google; kept so historical usage records still price correctly.
+  'gemini-3-pro-preview': { input: 3.5, output: 10.5, currency: 'USD' },
+  'gemini-3-flash-preview': { input: 0.5, output: 3, currency: 'USD' }
 };
-
-const finiteOrNull = (value) => (Number.isFinite(value) ? value : null);
 
 const getPricingForModel = (model) => {
   if (!model) return null;
   return PRICING_PER_MILLION[model] || null;
+};
+
+const normalizeNumber = (value) => (Number.isFinite(value) ? value : null);
+
+export const formatCost = (value, currency = 'USD') => {
+  if (!Number.isFinite(value)) return 'unknown';
+  const symbol = currency === 'USD' ? '$' : '';
+  return `${symbol}${value.toFixed(6)}`;
 };
 
 export const buildUsageSummary = ({ provider, model, response }) => {
@@ -31,13 +27,13 @@ export const buildUsageSummary = ({ provider, model, response }) => {
   let totalTokens = null;
 
   if (provider === 'openai') {
-    inputTokens = finiteOrNull(response?.usage?.prompt_tokens);
-    outputTokens = finiteOrNull(response?.usage?.completion_tokens);
-    totalTokens = finiteOrNull(response?.usage?.total_tokens);
+    inputTokens = normalizeNumber(response?.usage?.prompt_tokens);
+    outputTokens = normalizeNumber(response?.usage?.completion_tokens);
+    totalTokens = normalizeNumber(response?.usage?.total_tokens);
   } else if (provider === 'gemini') {
-    inputTokens = finiteOrNull(response?.usageMetadata?.promptTokenCount);
-    outputTokens = finiteOrNull(response?.usageMetadata?.candidatesTokenCount);
-    totalTokens = finiteOrNull(response?.usageMetadata?.totalTokenCount);
+    inputTokens = normalizeNumber(response?.usageMetadata?.promptTokenCount);
+    outputTokens = normalizeNumber(response?.usageMetadata?.candidatesTokenCount);
+    totalTokens = normalizeNumber(response?.usageMetadata?.totalTokenCount);
   }
 
   if (!Number.isFinite(totalTokens) && Number.isFinite(inputTokens) && Number.isFinite(outputTokens)) {
@@ -71,15 +67,19 @@ export const buildUsageSummary = ({ provider, model, response }) => {
 };
 
 export const mergeUsageSummaries = (summaries = []) => {
-  const valid = summaries.filter(Boolean);
-  if (valid.length === 0) return null;
+  const validSummaries = summaries.filter(Boolean);
+  if (validSummaries.length === 0) return null;
 
-  const providers = new Set(valid.map((s) => s.provider));
-  const models = new Set(valid.map((s) => s.model));
-  const currencies = new Set(valid.map((s) => s.currency));
+  const providers = new Set(validSummaries.map((summary) => summary.provider));
+  const models = new Set(validSummaries.map((summary) => summary.model));
+  const currencies = new Set(validSummaries.map((summary) => summary.currency));
 
-  const sum = (key) => valid.reduce((total, s) => total + (Number.isFinite(s[key]) ? s[key] : 0), 0);
-  const hasFinite = (key) => valid.some((s) => Number.isFinite(s[key]));
+  const sum = (key) => validSummaries.reduce((total, summary) => {
+    const value = summary[key];
+    return total + (Number.isFinite(value) ? value : 0);
+  }, 0);
+
+  const hasFinite = (key) => validSummaries.some((summary) => Number.isFinite(summary[key]));
 
   const inputTokens = hasFinite('inputTokens') ? sum('inputTokens') : null;
   const outputTokens = hasFinite('outputTokens') ? sum('outputTokens') : null;

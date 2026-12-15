@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "server",
+      "runtimeExecutable": "/bin/zsh",
+      "runtimeArgs": ["-c", "export PATH=$HOME/.nvm/versions/node/v20.20.2/bin:$PATH && npm --prefix server start"],
+      "port": 3001
+    },
+    {
+      "name": "web",
+      "runtimeExecutable": "/bin/zsh",
+      "runtimeArgs": ["-c", "export PATH=$HOME/.nvm/versions/node/v20.20.2/bin:$PATH && BROWSER=none npm start"],
+      "port": 3000
+    }
+  ]
+}

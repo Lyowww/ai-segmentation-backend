@@ -1,14 +1,17 @@
-import app from './app.js';
-import { config } from './config.js';
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import './index.css';
+import App from './App';
+import reportWebVitals from './reportWebVitals';
 
-const server = app.listen(config.port, () => {
-  console.log(`[recypic-server] listening on http://localhost:${config.port}`);
-});
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>
+);
 
-const shutdown = (signal) => {
-  console.log(`[recypic-server] received ${signal}, shutting down`);
-  server.close(() => process.exit(0));
-};
-
-process.on('SIGINT', () => shutdown('SIGINT'));
-process.on('SIGTERM', () => shutdown('SIGTERM'));
+// If you want to start measuring performance in your app, pass a function
+// to log results (for example: reportWebVitals(console.log))
+// or send to an analytics endpoint. Learn more: https://bit.ly/CRA-vitals
+reportWebVitals();

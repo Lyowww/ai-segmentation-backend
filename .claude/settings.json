@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(CI=true npm run build)",
+      "Read(//Users/kalenmk/.nvm/versions/node/**)",
+      "Bash(export PATH=\"$HOME/.nvm/versions/node/v20.20.0/bin:$PATH\")",
+      "Bash(OPENAI_API_KEY=sk-test GEMINI_API_KEY=test node -e \"import\\('./src/index.js'\\).then\\(\\(\\)=>{setTimeout\\(\\(\\)=>process.exit\\(0\\), 800\\);}\\).catch\\(e=>{console.error\\(e\\);process.exit\\(1\\);}\\)\")",
+      "Bash(command -v nvm)",
+      "Bash([ -d \"$HOME/.nvm\" ])",
+      "Bash(brew list:*)",
+      "Bash(lsof -ti:3000)",
+      "Bash(xargs kill:*)"
+    ]
+  }
+}

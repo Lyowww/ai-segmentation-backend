@@ -1,0 +1,14 @@
+# Keep secrets and local artefacts out of the image build context.
+.git
+.claude
+node_modules
+server/node_modules
+build
+docs
+scripts
+**/.env
+**/.env.*
+!server/.env.example
+*.md
+.DS_Store
+npm-debug.log*

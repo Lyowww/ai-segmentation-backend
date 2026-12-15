@@ -1,0 +1,23 @@
+# Render Blueprint: one Docker web service that serves the React app and the API.
+# Create it from https://dashboard.render.com/blueprints (New Blueprint Instance),
+# pick this repo and the `loreal` branch. Render asks for the two API keys once;
+# they are stored in Render, never in this repo.
+services:
+  - type: web
+    name: recypic-loreal
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: loreal
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    envVars:
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        value: gpt-4.1
+      - key: GEMINI_MODEL
+        value: gemini-3-flash-preview

@@ -1,0 +1,17 @@
+# Files NOT uploaded by `gcloud run deploy --source .`
+# Written explicitly (not derived from .gitignore, which ignores public/index.html
+# by name and would break the build). Secrets are set as service env vars instead.
+.git
+.gitignore
+.claude
+node_modules/
+server/node_modules/
+build/
+docs/
+scripts/
+.env
+.env.*
+server/.env
+*.md
+.DS_Store
+npm-debug.log*
